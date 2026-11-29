@@ -1,0 +1,16 @@
+*.out
+*.bbl
+*.fdb*
+*.log
+*.out
+*.gz
+*.fls
+*.aux
+*.blg
+*.DS_Store
+
+usenixsecurity2026.pdf
+usenixsecurity2026.bib
+
+main.pdf
+refer/
