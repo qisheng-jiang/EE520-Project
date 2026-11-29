@@ -161,10 +161,12 @@ All off-diagonal coherence terms $|0\rangle\langle 1|$ and $|1\rangle\langle 0|$
 \subsection{Bennett's Compute--Copy--Uncompute Pattern}
 The standard circuit-level remedy originates from Bennett's foundational construction for reversible computation~\cite{bennett1973}. To implement $U_f$ cleanly without residual entanglement, one executes three stages:
 \begin{equation}
+\begin{aligned}
     |x\rangle|0\rangle_{\text{anc}}|0\rangle_{\text{tmp}}|y\rangle
-    \xrightarrow[\text{compute}]{U_c} |x\rangle|g(x)\rangle|f(x)\rangle|y\rangle
-    \xrightarrow[\text{copy}]{\text{CNOT}} |x\rangle|g(x)\rangle|f(x)\rangle|y \oplus f(x)\rangle
-    \xrightarrow[\text{uncompute}]{U_c^\dagger} |x\rangle|0\rangle_{\text{anc}}|0\rangle_{\text{tmp}}|y \oplus f(x)\rangle.
+    &\xrightarrow[\text{compute}]{U_c} |x\rangle|g(x)\rangle|f(x)\rangle|y\rangle \\
+    &\xrightarrow[\text{copy}]{\text{CNOT}} |x\rangle|g(x)\rangle|f(x)\rangle|y \oplus f(x)\rangle \\
+    &\xrightarrow[\text{uncompute}]{U_c^\dagger} |x\rangle|0\rangle_{\text{anc}}|0\rangle_{\text{tmp}}|y \oplus f(x)\rangle.
+\end{aligned}
 \end{equation}
 Notice that the ``copy'' step uses a CNOT gate to XOR a computational-basis value into $|y\rangle$ rather than cloning an arbitrary state. Because $U_c$ is unitary, its Hermitian conjugate $U_c^\dagger$ is guaranteed to exist and reverses every intermediate gate in opposite order, restoring all ancillas to $|0\rangle$. This symmetric $U^\dagger V U$ pattern appears throughout quantum algorithms, from multi-controlled Toffoli decompositions and Grover oracles to modular exponentiation in Shor's algorithm. The central question for quantum programming language designers is: \emph{who bears responsibility for writing and verifying $U_c^\dagger$---the programmer, or the compiler?}
 
