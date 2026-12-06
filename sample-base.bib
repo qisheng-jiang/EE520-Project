@@ -277,7 +277,8 @@ numpages = {11}
   annote       = {A few conventions for thinking about and writing quantum pseudocode are proposed. The conventions can be used for presenting any quantum algorithm down to the lowest level and are consistent with a quantum random access machine (QRAM) model for quantum computing. In principle a formal version of quantum pseudocode could be used in a future extension of a conventional language.},
   doi          = {10.2172/366453},
   url          = {https://www.osti.gov/biblio/366453},
-  place        = {United States},
+  number       = {LA-UR-96-2724},
+  address      = {Los Alamos, NM},
   year         = {1996},
   month        = {06}
 }
@@ -302,11 +303,12 @@ series = {STOC '96}
 @book{nielsen2010,
 author = {Nielsen, Michael A. and Chuang, Isaac L.},
 title = {Quantum Computation and Quantum Information: 10th Anniversary Edition},
-year = {2011},
+year = {2010},
 isbn = {1107002176},
 publisher = {Cambridge University Press},
 address = {USA},
-edition = {10th},
+edition = {10th anniversary},
+doi = {10.1017/CBO9780511976667},
 abstract = {One of the most cited books in physics of all time, Quantum Computation and Quantum Information remains the best textbook in this exciting field of science. This 10th anniversary edition includes an introduction from the authors setting the work in context. This comprehensive textbook describes such remarkable effects as fast quantum algorithms, quantum teleportation, quantum cryptography and quantum error-correction. Quantum mechanics and computer science are introduced before moving on to describe what a quantum computer is, how it can be used to solve problems faster than 'classical' computers and its real-world implementation. It concludes with an in-depth treatment of quantum information. Containing a wealth of figures and exercises, this well-known textbook is ideal for courses on the subject, and will interest beginning graduate students and researchers in physics, computer science, mathematics, and electrical engineering.}
 }
 
@@ -317,7 +319,9 @@ abstract = {One of the most cited books in physics of all time, Quantum Computat
   title     = {Unqomp: Synthesizing Uncomputation in Quantum Circuits},
   booktitle = {Proceedings of the 42nd ACM SIGPLAN International Conference on Programming Language Design and Implementation (PLDI)},
   year      = {2021},
+  address   = {New York, NY, USA},
   pages     = {222--236},
+  doi       = {10.1145/3453483.3454040},
   publisher = {ACM}
 }
 
@@ -369,4 +373,43 @@ month = jan,
 articleno = {30},
 numpages = {32},
 keywords = {entanglement, purity, quantum programming, type systems}
+}
+@online{qconj,
+  author = {{Microsoft}},
+  title = {Conjugations},
+  year = {2025},
+  url = {https://learn.microsoft.com/en-us/azure/quantum/user-guide/language/expressions/conjugations},
+  lastaccessed = {December 5, 2026}
+}
+@online{qmemory,
+  author = {{Microsoft}},
+  title = {Quantum memory management},
+  year = {2024},
+  url = {https://learn.microsoft.com/en-us/azure/quantum/user-guide/language/statements/quantummemorymanagement},
+  lastaccessed = {December 5, 2026}
+}
+@online{qestimate,
+  author = {{Microsoft}},
+  title = {The role of $T$ gates and $T$ factories in quantum computing},
+  year = {2026},
+  url = {https://learn.microsoft.com/en-us/azure/quantum/concepts-tfactories},
+  lastaccessed = {December 5, 2026}
+}
+@article{venev2024,
+author = {Venev, Hristo and Gehr, Timon and Dimitrov, Dimitar and Vechev, Martin},
+title = {Modular Synthesis of Efficient Quantum Uncomputation},
+year = {2024},
+issue_date = {October 2024},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {8},
+number = {OOPSLA2},
+url = {https://doi.org/10.1145/3689785},
+doi = {10.1145/3689785},
+abstract = {A key challenge of quantum programming is uncomputation: the reversible deallocation of qubits. And while there has been much recent progress on automating uncomputation, state-of-the-art methods are insufficient for handling today's expressive quantum programming languages. A core reason is that they operate on primitive quantum circuits, while quantum programs express computations beyond circuits, for instance, they can capture families of circuits defined recursively in terms of uncomputation and adjoints.In this paper, we introduce the first modular automatic approach to synthesize correct and efficient uncomputation for expressive quantum programs. Our method is based on two core technical contributions: (i) an intermediate representation (IR) that can capture expressive quantum programs and comes with support for uncomputation, and (ii) modular algorithms over that IR for synthesizing uncomputation and adjoints.We have built a complete end-to-end implementation of our method, including an implementation of the IR and the synthesis algorithms, as well as a translation from an expressive fragment of the Silq programming language to our IR and circuit generation from the IR. Our experimental evaluation demonstrates that we can handle programs beyond the capabilities of existing uncomputation approaches, while being competitive on the benchmarks they can handle. More broadly, we show that it is possible to benefit from the greater expressivity and safety offered by high-level quantum languages without sacrificing efficiency.},
+journal = {Proc. ACM Program. Lang.},
+month = oct,
+articleno = {345},
+numpages = {28},
+keywords = {quantum programming languages, intermediate representations}
 }

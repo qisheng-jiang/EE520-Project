@@ -1,0 +1,359 @@
+%%
+%% This is file `sigplan.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `all,proceedings,sigplan')
+%%
+%% IMPORTANT NOTICE:
+%%
+%% For the copyright see the source file.
+%%
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from sigplan.tex.
+%%
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%%
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% The first command in your LaTeX source must be the \documentclass
+%% command.
+%%
+%% For submission and review of your manuscript please change the
+%% command to \documentclass[manuscript, screen, review]{acmart}.
+%%
+%% When submitting camera ready or to TAPS, please change the command
+%% to \documentclass[sigconf]{acmart} or whichever template is required
+%% for your publication.
+%%
+\documentclass[sigplan,12pt,nonacm,balance=false]{acmart}
+\usepackage{balance}
+\settopmatter{printfolios=true}
+\emergencystretch=3em
+\raggedbottom
+\setlength{\headheight}{15pt}
+\setlength{\footskip}{15pt}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{1D4E89}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeframe}{HTML}{D0D7DE}
+\definecolor{codelineno}{HTML}{57606A}
+\definecolor{codecomment}{HTML}{2E7D32}
+\definecolor{codekw}{HTML}{7C2D96}
+\definecolor{codetype}{HTML}{B31D28}
+\definecolor{codeop}{HTML}{1D4E89}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    citecolor=accent,
+    urlcolor=accent,
+    pdftitle={Managing Quantum Temporaries: A Comparative Study of Q\# and Silq}
+}
+
+\lstdefinelanguage{QSharp}{
+    morekeywords=[1]{operation,function,using,use,borrowing,borrow,within,apply,is,Adjoint,Controlled,let,mutable,return,if,else},
+    morekeywords=[2]{Qubit,Unit,Adj,Ctl},
+    morekeywords=[3]{X,Y,Z,H,CNOT,CCNOT,CZ,ApplyOr,U1,U2,CondOpOriginal,CondOpModern},
+    sensitive=true,
+    morecomment=[l]{//},
+    morestring=[b]"
+}
+
+\lstdefinelanguage{Silq}{
+    morekeywords=[1]{def,return,if,else,for,in,reverse,dup,forget},
+    morekeywords=[2]{const,lifted,mfree,qfree,B,N,Z,Q},
+    morekeywords=[3]{phase,pi,condOp,U1,U2,X,H},
+    sensitive=true,
+    morecomment=[l]{//},
+    morestring=[b]"
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    keywordstyle=[1]\color{codekw}\bfseries,
+    keywordstyle=[2]\color{codetype}\bfseries,
+    keywordstyle=[3]\color{codeop},
+    commentstyle=\color{codecomment},
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny\color{codelineno},
+    numbersep=6pt,
+    xleftmargin=2.1em,
+    framexleftmargin=1.9em,
+    aboveskip=8pt,
+    belowskip=8pt
+}
+
+\begin{document}
+
+\title[Managing Quantum Temporaries: A Comparative Study of Q\# and Silq]{Managing Quantum Temporaries:\\ A Comparative Study of Q\# and Silq}
+
+\author{Qisheng Jiang}
+\email{qisheng.jiang@duke.edu}
+\affiliation{%
+  \institution{Duke University}
+  \city{Durham}
+  \country{USA}
+}
+
+\begin{abstract}
+A quantum program can finish using the value of a condition and still need the qubits that hold it. If those qubits carry information about the input, discarding them can change the result of a later interference step. This report follows one conditional through Q\# and Silq. In Q\#, the programmer identifies the gates that compute the condition, and the language can generate their inverse. In Silq, the programmer writes the Boolean expression directly. Its type rules check whether the inputs will still be available to undo that expression. The example shows what each language asks the programmer to specify and what can go wrong when an input changes too early.
+
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+In the \emph{Call Beyonc\'e} example from the course, Grover's oracle checks whether a candidate phone number matches the one we want. A classical program could store the answer in a Boolean, use it once, and let it go out of scope. A quantum oracle has one more job. If a work qubit still records which candidates matched, the search register can lose the interference that Grover's next step needs~\cite{grover1996}. Reversing the computation that produced this temporary value is called \emph{uncomputation}.
+
+This report compares how Q\# and Silq express that reversal. Q\# gives the programmer a way to group gates and ask for their inverse~\cite{svore2018qsharp,qconj}. Silq lets the programmer leave some temporary values unnamed and uses its type rules to decide when they can be erased safely~\cite{bichsel2020silq}. The running example uses the condition $(a\land b)\lor c$. It is small enough to trace by hand, but it already raises a question that a single control wire hides. After the two branches have acted on the target, which inputs does the program still need for cleanup?
+
+\section{Background}\label{sec:foundations}
+
+\subsection{Classical and quantum control}
+Knill's quantum random access \emph{machine} (QRAM) is a useful model for both languages~\cite{knill1996,svore2018qsharp,bichsel2020silq}. A classical controller issues instructions to a quantum register and can use a measurement result to choose its next instruction. In the conditional below, the control can be in superposition. Measuring it would reveal which branch was taken. A coherent conditional applies each branch to the corresponding part of the state.
+
+\subsection{Temporary Qubits}
+A temporary qubit, or \emph{ancilla}, can hold an intermediate value needed to implement a larger operation. Consider the following conditional, where $a$, $b$, and $c$ are input qubits and $U_1$ and $U_2$ act on a separate target $y$.
+
+\begin{lstlisting}[language=Silq]
+if ((a && b) || c) { U1 } else { U2 }
+\end{lstlisting}
+One direct implementation uses two ancillas initialized to $|0\rangle$. First, a Toffoli gate writes $a\land b$ into a qubit called \texttt{temp}. The program then writes $\texttt{temp}\lor c$ into \texttt{cond}. On each basis input, \texttt{cond} controls which operation acts on $y$. By linearity the same circuit works on a superposition of inputs without reading out the condition.
+
+Once the branch finishes, neither \texttt{temp} nor \texttt{cond} is needed by the rest of the program. Both can still be entangled with the input. In a classical program we could stop tracking them here. The following two-qubit example shows what can go wrong if we do that in a quantum program.
+
+\subsection{Uncomputation}
+Why can we not simply ignore a temporary qubit once it is no longer needed? Consider a minimal two-qubit example with a main qubit $m$ and a temporary qubit $t$, both initialized in $|0\rangle_m |0\rangle_t$. Applying a Hadamard gate $H_m$ places $m$ into an equal superposition, $\frac{|0\rangle_m + |1\rangle_m}{\sqrt{2}} \otimes |0\rangle_t$, and computing the computational-basis value of $m$ into $t$ via $\mathrm{CNOT}_{m \to t}$ produces the entangled Bell state
+\begin{equation}
+    |\psi\rangle = \frac{1}{\sqrt{2}}\left(|0\rangle_m |0\rangle_t + |1\rangle_m |1\rangle_t\right).
+\end{equation}
+Suppose the remainder of the algorithm applies a second Hadamard gate $H_m$ to recover $|0\rangle_m$ via destructive interference.
+
+\textbf{Without uncomputation (ignoring $t$).} Leaving $t$ entangled and applying $H_m \otimes I_t$ yields
+\begin{align*}
+    &(H_m \otimes I_t)|\psi\rangle \\
+    &\quad = \frac{(|0\rangle_m + |1\rangle_m)|0\rangle_t + (|0\rangle_m - |1\rangle_m)|1\rangle_t}{2} \\
+    &\quad = \frac{1}{\sqrt{2}}|0\rangle_m|+\rangle_t + \frac{1}{\sqrt{2}}|1\rangle_m|-\rangle_t.
+\end{align*}
+Because $|0\rangle_t$ and $|1\rangle_t$ are orthogonal, $+|1\rangle_m|0\rangle_t$ and $-|1\rangle_m|1\rangle_t$ reside in orthogonal subspaces and cannot cancel. Measuring $m$ now yields $0$ or $1$ with $50\%$ probability each. Formally, discarding $t$ corresponds to taking the partial trace
+\[
+    \rho_m = \operatorname{Tr}_t(|\psi\rangle\langle\psi|) = \frac{1}{2}|0\rangle\langle 0| + \frac{1}{2}|1\rangle\langle 1| = \frac{I}{2},
+\]
+so the reduced state of $m$ is maximally mixed. Measuring $t$ and ignoring its outcome gives the same reduced state of $m$~\cite{nielsen2010}.
+
+\textbf{With uncomputation (reversing $\mathrm{CNOT}_{m \to t}$).} To restore interference, we must \emph{uncompute} $t$ before applying $H_m$. Applying $\mathrm{CNOT}_{m \to t}$ a second time disentangles $t$ and returns the system to the product state $\frac{|0\rangle_m + |1\rangle_m}{\sqrt{2}} \otimes |0\rangle_t$. Applying $H_m \otimes I_t$ then gives
+\[
+    (H_m \otimes I_t)\left(\frac{|0\rangle_m + |1\rangle_m}{\sqrt{2}} |0\rangle_t\right) = |0\rangle_m |0\rangle_t.
+\]
+Now the $+|1\rangle_m$ and $-|1\rangle_m$ amplitudes share the identical ancilla state $|0\rangle_t$, cancel completely, and recover $|0\rangle_m$ with $100\%$ probability.
+The second CNOT removes the record of which path $m$ took. The first Hadamard prepared the superposition, the CNOT wrote the record, and only the CNOT needs to be undone to erase it.
+
+\subsection{Compute--Copy--Uncompute}
+The general circuit-level pattern for safe temporary management is Bennett's \emph{compute--copy--uncompute} construction~\cite{bennett1973}. To compute a function $f(x)$ onto a target qubit $|y\rangle$ without leaving intermediate garbage $|g(x)\rangle$ entangled with the input $|x\rangle$, a circuit executes the following three stages.
+\begin{equation}
+\begin{aligned}
+    &|x\rangle|0\rangle_{\text{anc}}|0\rangle_{\text{tmp}}|y\rangle \\
+    &\quad \xrightarrow[\text{compute}]{U_c} |x\rangle|g(x)\rangle|f(x)\rangle|y\rangle \\
+    &\quad \xrightarrow[\text{copy}]{\text{CNOT}} |x\rangle|g(x)\rangle|f(x)\rangle|y \oplus f(x)\rangle \\
+    &\quad \xrightarrow[\text{uncompute}]{U_c^\dagger} |x\rangle|0\rangle_{\text{anc}}|0\rangle_{\text{tmp}}|y \oplus f(x)\rangle.
+\end{aligned}
+\end{equation}
+The copy step has a precise meaning here. CNOT writes the basis value $f(x)$ into the target by XOR. On a superposition of inputs this can entangle the target with $x$, consistent with the no-cloning theorem. The last step uses the preserved $x$ to restore the work registers to $|0\rangle$. Its inverse gates leave the useful result in $y$.
+
+The same idea works if the middle step uses $f(x)$ to control an operation on $y$. Read from right to left, the circuit is $U_c^\dagger V U_c$. What makes the last operation uncomputation is its job of erasing a record. We can also apply a basis change, perform an operation, and transform back using the same algebraic form. That circuit can act on a single register without ever creating a temporary record.
+
+\section{Language Design}\label{sec:design}
+
+\subsection{Linear vs.\ Non-Linear Type Systems}
+A \emph{type system} checks which operations a program may apply to its values. In a language with ordinary shared references, two names can refer to the same qubit. Passing both names around does not make a physical copy. A \emph{linear} rule instead requires a binding to be consumed exactly once. Applying $H$ consumes one binding and produces the qubit that the next gate can use. The rule counts uses of a value in the program, so a qubit can still pass through many gates. A linear rule can flag a value that the programmer simply drops, but does not by itself say how to erase it safely~\cite{bichsel2020silq}.
+
+\subsection{\texorpdfstring{Q\#}{Q\#} and explicit resource control}
+Microsoft designed Q\# for expressing quantum operations alongside classical calculations~\cite{svore2018qsharp}. A \texttt{function} handles deterministic computation. An \texttt{operation} can apply gates or perform measurements. An operation can declare support for \texttt{Adjoint} or \texttt{Controlled}, which lets callers request its inverse or its controlled form. Q\#'s ordinary \texttt{if} takes a classical Boolean. Reading out a qubit to obtain that Boolean would change our example. Here the programmer uses \texttt{Controlled} to make both branches act coherently on $y$.
+
+Q\# uses lexical scopes to manage work qubits. A qubit allocated with \texttt{use} starts in $|0\rangle$, and the programmer is responsible for returning it to $|0\rangle$ before release. A qubit obtained with \texttt{borrow} can start in an unknown state and can even be entangled with another qubit. Code using a borrowed qubit must restore its original state, including those correlations~\cite{qmemory}. Our example uses fresh qubits because the predicate computation assumes both targets start at zero.
+
+\begin{table*}[t]
+\centering
+\caption{Key type and function annotations in Silq~\cite{bichsel2020silq} and their role in safe uncomputation.}
+\label{tab:silq-types}
+\small
+\begin{tabularx}{\textwidth}{@{}c c Y@{}}
+\toprule
+\textbf{Annotation} & \textbf{Applies To} & \textbf{Meaning in Silq} \\
+\midrule
+\texttt{!} & Types & A value of type $\mathtt{!}\mathbb{B}$ is a classical Boolean. It can be copied or dropped. \\
+\addlinespace[3pt]
+\texttt{const} & Parameters & The function preserves this input's basis value. A quantum control can still be in superposition. \\
+\addlinespace[3pt]
+\texttt{qfree} & Functions & Acts like a classical function on basis values and preserves their amplitudes. AND and OR qualify. \\
+\addlinespace[3pt]
+\texttt{mfree} & Functions & Runs without measurement. $H$ qualifies even though it can create a superposition. \\
+\addlinespace[3pt]
+\texttt{lifted} & Functions & Shorthand for a \texttt{qfree} function with all parameters marked \texttt{const}. \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\autoref{lst:qsharp-classic} writes out the reversal explicitly, using the older \texttt{using} syntax. \autoref{lst:qsharp-within} uses \texttt{within ... apply} for the same branch. For both examples, \texttt{ApplyOr(p,q,r)} denotes a reversible helper that XORs $p\lor q$ into $r$ and preserves $p$ and $q$. The names \texttt{U1} and \texttt{U2} stand for operations on $y$ that support quantum control. All qubit arguments here are distinct. These are code excerpts, with helper definitions omitted.
+
+\begin{lstlisting}[language=QSharp, float=t, caption={The conditional in Q\# with explicit cleanup.}, label={lst:qsharp-classic}]
+operation CondOpOriginal(
+    a: Qubit, b: Qubit,
+    c: Qubit, y: Qubit
+) : Unit {
+  using ((temp, cond) =
+      (Qubit(), Qubit())) {
+    // Compute the predicate
+    CCNOT(a, b, temp);
+    ApplyOr(temp, c, cond);
+    // Use cond as a quantum control
+    Controlled U1([cond], y);
+    X(cond);
+    Controlled U2([cond], y);
+    X(cond);
+    // Undo OR, then AND
+    Adjoint ApplyOr(temp, c, cond);
+    Adjoint CCNOT(a, b, temp);
+  }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=QSharp, float=t, caption={The same conditional using \texttt{within ... apply}.}, label={lst:qsharp-within}]
+operation CondOpModern(
+    a: Qubit, b: Qubit,
+    c: Qubit, y: Qubit
+) : Unit {
+  use (temp, cond) =
+      (Qubit(), Qubit());
+  within {
+    // Forward computation U
+    CCNOT(a, b, temp);
+    ApplyOr(temp, c, cond);
+  } apply {
+    // Apply the two controlled branches
+    Controlled U1([cond], y);
+    X(cond);
+    Controlled U2([cond], y);
+    X(cond);
+  }
+}
+\end{lstlisting}
+
+The two \texttt{X(cond)} calls implement the zero-control case. The first makes the \texttt{U2} call act on the inputs for which the original condition was false. The second restores \texttt{cond} so that the inverse predicate can use it. In \autoref{lst:qsharp-classic}, the last two calls undo OR and then AND. In \autoref{lst:qsharp-within}, Q\# generates the adjoint of the \texttt{within} block and runs it after \texttt{apply}~\cite{qconj}. The programmer still chooses what goes in each block. Changing a predicate input in the middle can leave a work qubit in the wrong state.
+
+\subsection{Silq and type-driven uncomputation}
+Silq lets the programmer use a compound expression directly as a quantum condition. The annotations in \autoref{tab:silq-types} describe what the expression may do and which values it preserves~\cite{bichsel2020silq}. In particular, \texttt{const} and \texttt{!} answer different questions. A \texttt{const} input may be in superposition. A value with type $\mathtt{!}\mathbb{B}$ is known to be classical.
+
+
+
+For a temporary $t=e(x_1,\dots,x_k)$ in this example, two facts make cleanup safe. First, $e$ is \texttt{qfree}. On each basis input it computes an ordinary Boolean function and preserves the amplitudes in the superposition. Second, the inputs that determine $e$ are still available with the same basis values when the temporary is erased. In \autoref{lst:silq-cond}, AND and OR satisfy the first condition, and the \texttt{const} parameters supply the second. The branch operations on $y$ must also be \texttt{mfree}, since measuring inside a branch controlled by a quantum value could reveal which branch ran.
+
+\begin{lstlisting}[language=Silq, mathescape=true, float=t, caption={The same conditional in Silq. The branch operations on $y$ are measurement-free.}, label={lst:silq-cond}]
+def condOp(const a: $\mathbb{B}$, const b: $\mathbb{B}$,
+           const c: $\mathbb{B}$, y: $\mathbb{B}$) mfree: $\mathbb{B}$ {
+  if (a && b) || c {
+    y := U1(y);
+  } else {
+    y := U2(y);
+  }
+  return y;
+}
+\end{lstlisting}
+
+The assignments to $y$ in \autoref{lst:silq-cond} matter. Silq passes the updated value along to the return statement. The program never binds either intermediate Boolean to a name. A reader can tell which branch applies $U_1$ directly from the expression. Moving $H$ into the condition, for example by replacing $a$ with $H(a)$, would change the typing problem. $H$ is measurement-free, but it can turn a basis state into a superposition. Silq's rule for forming the temporary condition no longer applies.
+
+\section{Comparative Analysis}\label{sec:analysis}
+
+\subsection{What the counts measure}
+\begin{table*}[t]
+\centering
+\caption{What the programmer writes for the conditional. Calls inside helper definitions are excluded.}
+\label{tab:quant}
+\small
+\begin{tabularx}{\textwidth}{@{}X c c c@{}}
+\toprule
+ & Explicit Q\# & Q\# with \texttt{within} & Silq \\
+\midrule
+Named work qubits & 2 & 2 & 0 \\
+Calls to gates or named operations & 8 & 6 & 2 \\
+Explicit inverse calls for cleanup & 2 & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+
+\end{table*}
+\autoref{tab:quant} counts what appears in the three listings. In the explicit Q\# version there are two calls to compute the condition, four calls to select between $U_1$ and $U_2$, and two to undo the condition. The \texttt{within} version saves the last two written calls. The Silq version contains two named calls, $U_1$ and $U_2$, and its \texttt{if} and Boolean operators express the rest. A line-count comparison of these short excerpts would depend on where the author placed braces and line breaks. Counting named work qubits and inverse calls identifies what the programmer had to supply.
+
+Both Q\# listings request two fresh work qubits. The Silq listing names none. The Q\# circuit shows one way to implement the same predicate using two work qubits. Determining how many work qubits a compiler actually uses requires a compiled circuit. The three excerpts alone give no measured circuit depths or qubit counts.
+
+Bichsel et al.\ provide a broader comparison in Table~1 of their paper~\cite{bichsel2020silq}. Across 28 tasks from the 2018 and 2019 Q\# coding contests, their Silq solutions totaled 267 lines and the Q\# reference solutions totaled 493. The authors also counted 10 distinct quantum primitives used in the Silq solutions and 22 in Q\#. A primitive used many times still counts once in that metric. These measurements describe the programs written for those contests. Our \texttt{within} example shows why the choice of Q\# idiom matters when interpreting them.
+
+\subsection{Readability and error prevention}
+The Silq version is easier to check against the Boolean formula. For example, a reader can see immediately that setting $c=1$ always selects $U_1$. In the Q\# code, the reader has to follow the call to \texttt{ApplyOr} and the two flips of \texttt{cond} to reach the same conclusion. The explicit circuit also answers a question the Silq listing leaves open. At the first controlled operation, both \texttt{temp} and \texttt{cond} are live, and one can point to the gates that use each of them.
+
+Consider a one-line change to the Q\# \texttt{apply} block. Insert \texttt{X(a)} after the last \texttt{X(cond)}. Start with $(a,b,c)=(1,1,0)$. The forward gates write 1 to both ancillas. Flipping $a$ leaves the stored AND equal to 1 even though $a\land b$ is now 0. The inverse OR still clears \texttt{cond}, but the final Toffoli now sees $(a,b)=(0,1)$ and leaves \texttt{temp} at 1. Q\# can generate every inverse gate correctly while the work qubit still fails the condition for release.
+
+Q\# checks whether the operations in \texttt{within} support an adjoint. Its type for a qubit does not also prove that this work qubit returns to zero on every input. A simulator that checks qubit releases can expose the error on the input above~\cite{qconj,qmemory}. In Silq the corresponding edit would try to change a \texttt{const} input used in the condition. Its type checker rejects that edit. Either program could still contain an ordinary logic error, such as using OR where the algorithm calls for AND. That mistake changes the marked inputs even if every ancilla is cleaned up correctly.
+
+The Bell-state test from Section~\ref{sec:foundations} suggests how to check what happens if cleanup is omitted entirely. Fix $b=1$ and $c=0$, prepare $a$ in $|+\rangle$, and make both branch operations the identity. The predicate now equals $a$. If cleanup succeeds, applying $H$ to $a$ gives 0 with certainty. If the predicate is left in the work register, the same measurement gives 1 half the time. Testing just the classical truth table for the two branches would miss this difference.
+
+\subsection{Limits of automatic cleanup}
+The distinction between \texttt{qfree} and \texttt{mfree} matters most at the edge of Silq's rule. A programmer can apply $H$ inside a measurement-free branch on the target. Putting $H$ in the temporary predicate is a different use. A circuit such as the quantum Fourier transform can likewise be written and reversed even though it creates superpositions. Where the algorithm calls for an explicit inverse, Silq provides \texttt{reverse}. For a measurement-free function with a restricted output range, the programmer must ensure that the value passed to its inverse lies in that range~\cite{bichsel2020silq}. An explicit inverse of a unitary such as the Fourier transform has no such range restriction.
+
+There is a separate cost to deciding \emph{when} cleanup should happen. Suppose a later conditional also needs $a\land b$. Keeping the result occupies a work qubit between the two uses. Erasing it early frees that qubit but may require another Toffoli later. This is a small instance of Bennett's space--time trade-off for reversible computation~\cite{bennett1989}. Knowing that a temporary can be erased safely leaves open which schedule best fits a particular machine.
+
+\subsection{When to use each language}
+For writing a Grover oracle whose marking rule changes often, Silq lets the author edit the test in one place. To turn the running example into a phase oracle, set $U_1=X$ and $U_2=I$ and initialize $y$ to $|-\rangle$. Since $X|-\rangle=-|-\rangle$, inputs satisfying $(a\land b)\lor c$ acquire a minus sign. Erasing the predicate preserves this relative phase for Grover's diffusion step. This is the same phase-kickback mechanism as the phone-number search from class, with a different test for which candidates to mark. A classmate reviewing the Silq version can read the predicate and check the intended set of marked inputs directly.
+
+For a project with a fixed budget of logical qubits, I would use Q\# to compare implementations of the same predicate. The two named ancillas give a baseline. I could then try a different reversible network and estimate its qubit and gate costs. A borrowed qubit is an option only if the network works for any initial state of that qubit and restores it afterward. Replacing \texttt{use} with \texttt{borrow} in our existing code would violate its assumption that both targets start at zero. In the surface-code setting discussed in class, one can also compare the $T$ states required by different Toffoli decompositions. Microsoft's resource estimator relates those demands to physical qubits and time under a chosen architecture~\cite{qestimate}.
+
+\section{Future Work}\label{sec:future}
+The original Silq implementation included a type checker and a simulator. A later paper by Venev et al.~\cite{venev2024} compiled a fragment of Silq to circuits with synthesized uncomputation and adjoints. This makes it possible, for programs in that fragment, to ask a question the 2020 source-code comparison left open. How much does a shorter expression cost once its inverse gates are included?
+
+Circuit-level work gives some evidence about the possible trade-offs. Unqomp synthesized cleanup from dependencies among gates. In the authors' benchmark comparison it used 71\% fewer gates and 19\% fewer qubits on average~\cite{paradis2021}. Reqomp allows a limit on available work qubits. On 80\% of its benchmarks it reduced the ancilla count by at least 25\% with at most a 28\% increase in gates~\cite{paradis2024reqomp}. These studies compare circuit constructions on their own benchmarks. To compare our two language excerpts on hardware cost, one would need to give them the same branch operations, target gate set, and ancilla budget.
+
+Twist explores a related question about entanglement. It combines static analysis with run-time checks of assertions that a value is independent of other qubits~\cite{yuan2022twist}. This could help a programmer reason about a temporary outside Silq's Boolean-expression rule. Establishing that a register is separable and finding gates that return it to zero are two distinct tasks.
+
+\section{Conclusion}\label{sec:conclusion}
+Both languages can express the branch $(a\land b)\lor c$ without measuring the condition. In the shorter Q\# version, the programmer groups the predicate gates in \texttt{within}, and Q\# reverses them after the branch. The two work qubits are visible in the code, but the programmer still has to check that the branch preserves the inputs needed by the inverse. Silq lets the programmer write the predicate once, and its type rules check that its temporary values can be erased. For this oracle, the benefit is being able to change the marking rule without rewriting its cleanup. To estimate what that choice costs in gates or logical qubits, we would need to examine the circuits the two programs produce.
+
+\clearpage
+\balance
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{sample-base}
+
+\end{document}
