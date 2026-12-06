@@ -144,7 +144,7 @@ Modern quantum languages address this problem through two contrasting philosophi
 \section{Background}\label{sec:foundations}
 
 \subsection{QRAM}
-Both Q\# and Silq target Knill's \emph{Quantum Random Access Machine} (QRAM) model~\cite{knill1996}, 
+Both Q\# and Silq target Knill's \emph{Quantum Random Access Machine} (QRAM) model~\cite{knill1996,giovannetti2008}, 
 in which quantum coprocessors work like accelerators attached to the CPUs in the computer system.
 A classical host computer executes control flow and arithmetic while issuing state-preparation, unitary gate, and measurement instructions to a co-located quantum coprocessor. 
 Classical measurement outcomes return to the host to steer subsequent operations. Within this model, a central challenge for high-level quantum languages is compiling convenient programming abstractions into physically valid sequences of unitary gates and measurements.
@@ -376,7 +376,9 @@ Silq's static type system eliminates this entire class of silent bugs for \lstin
 \subsection{Limitations}
 Neither language is universally superior; each exhibits structural limitations rooted in its design choices.
 
-\textbf{Silq's Expressive Boundary (\lstinline[language=Silq]!qfree! Restriction).} Silq's automatic uncomputation applies \emph{only} to \lstinline[language=Silq]!qfree! sub-expressions. Many important quantum subroutines create superpositions and therefore fall outside \lstinline[language=Silq]!qfree!, including Quantum Fourier Transform (QFT)-based arithmetic, amplitude estimation, phase-estimation sub-blocks, and the parameterized ansatz circuits central to the \emph{Hamiltonian and Variational Algorithms} (VQE, QAOA) covered in our course. Whenever a temporary register is computed using non-\lstinline[language=Silq]!qfree! gates, Silq cannot automatically uncompute it; the programmer must revert to manual \lstinline[language=Silq]!reverse! calls or the unsafe \lstinline[language=Silq]!forget! primitive, relinquishing Silq's static safety guarantees.
+\textbf{Silq's Expressive Boundary (\lstinline[language=Silq]!qfree! Restriction).} Silq's automatic uncomputation applies \emph{only} to \lstinline[language=Silq]!qfree! expressions, which neither create nor destroy superpositions. Subroutines that rely on superposition, such as Quantum Fourier Transform (QFT) or phase-estimation sub-blocks, fall outside \lstinline[language=Silq]!qfree!. 
+In those cases, Silq cannot automatically uncompute temporary registers, and the programmer must fall back to manual \lstinline[language=Silq]!reverse! calls 
+or the unsafe \lstinline[language=Silq]!forget! primitive, losing compile-time safety guarantees.
 
 \textbf{Space--Time Trade-offs in Automatic Uncomputation.} Silq eagerly uncomputes temporaries as soon as they leave scope. While semantically clean, eager local uncomputation can introduce redundant gates or suboptimal qubit reuse in deeply nested circuits. As Bennett's reversible pebble-game analysis established~\cite{bennett1989}, minimizing the product of ancilla count and gate depth requires global scheduling strategies rather than purely lexical cleanup (discussed further in \autoref{sec:future}).
 
@@ -397,7 +399,8 @@ Looking ahead, two research directions are especially promising for bridging the
 \textbf{Richer Type Inference and Beyond-\lstinline[language=Silq]!qfree! Safety.} Silq currently requires explicit annotations (\lstinline[language=Silq]!const!, \lstinline[language=Silq]!qfree!, \lstinline[language=Silq]!mfree!) and restricts automatic uncomputation to \lstinline[language=Silq]!qfree! expressions. Future type systems can reduce programmer effort through stronger static type inference, automatically inferring read-only dependencies and safe uncomputability from program structure. Moreover, extending static entanglement reasoning beyond \lstinline[language=Silq]!qfree! logic, as explored by Twist's purity type system~\cite{yuan2022twist}, points toward unified compilers that verify separability and automate cleanup even across superposition-creating quantum subroutines.
 
 \section{Conclusion}\label{sec:conclusion}
-Temporary qubit uncomputation shows how quantum physics directly constrains language design: unitarity, no-cloning, and implicit measurement prevent treating qubits like classical memory. Comparing Q\# and Silq mirrors the classic C++ versus Rust trade-off between explicit control and compile-time safety. Q\# offers fine-grained resource management, dirty-qubit borrowing, and a mature ecosystem at the cost of manual cleanup and runtime error detection, whereas Silq provides concise code and static uncomputation safety for \lstinline[language=Silq]!qfree! logic within narrower expressive and ecosystem boundaries. Combining Silq-style type inference with Q\#-grade toolchains and global uncomputation optimization offers a compelling path toward scalable, reliable quantum software.
+Temporary qubit uncomputation shows how quantum physics directly constrains language design: unitarity, no-cloning, and implicit measurement prevent treating qubits like classical memory. Comparing Q\# and Silq mirrors the classic C/C++ versus Rust trade-off between explicit control and compile-time safety. Q\# offers fine-grained resource management, whereas Silq provides concise code and static uncomputation safety. 
+Combining Silq-style type inference with Q\#-grade toolchains and global uncomputation optimization offers a compelling path toward scalable, reliable quantum software.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{sample-base}

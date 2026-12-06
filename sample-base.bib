@@ -198,95 +198,119 @@
 %Entries
 
 @inproceedings{svore2018qsharp,
-  author    = {Svore, Krysta and Geller, Alan and Troyer, Matthias and Azariah, John and Granade, Christopher and Heim, Bettina and Kliuchnikov, Vadym and Mykhailova, Mariia and Paz, Andres and Roetteler, Martin},
-  title     = {Q\#: Enabling Scalable Quantum Computing and Development with a High-Level DSL},
-  booktitle = {Proceedings of the Real World Domain Specific Languages Workshop (RWDSL)},
-  year      = {2018},
-  pages     = {1--10},
-  publisher = {ACM}
+author = {Svore, Krysta and Geller, Alan and Troyer, Matthias and Azariah, John and Granade, Christopher and Heim, Bettina and Kliuchnikov, Vadym and Mykhailova, Mariia and Paz, Andres and Roetteler, Martin},
+title = {Q\#: Enabling Scalable Quantum Computing and Development with a High-level DSL},
+year = {2018},
+isbn = {9781450363556},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3183895.3183901},
+doi = {10.1145/3183895.3183901},
+abstract = {Quantum computing exploits quantum phenomena such as superposition and entanglement to realize a form of parallelism that is not available to traditional computing. It offers the potential of significant computational speed-ups in quantum chemistry, materials science, cryptography, and machine learning.The dominant approach to programming quantum computers is to provide an existing high-level language with libraries that allow for the expression of quantum programs. This approach can permit computations that are meaningless in a quantum context; prohibits succint expression of interaction between classical and quantum logic; and does not provide important constructs that are required for quantum programming.We present Q#, a quantum-focused domain-specific language explicitly designed to correctly, clearly and completely express quantum algorithms. Q# provides a type system; a tightly constrained environment to safely interleave classical and quantum computations; specialized syntax; symbolic code manipulation to automatically generate correct transformations of quantum operations; and powerful functional constructs which aid composition.},
+booktitle = {Proceedings of the Real World Domain Specific Languages Workshop 2018},
+articleno = {7},
+numpages = {10},
+keywords = {quantum computing, functional programming, domain specific language},
+location = {Vienna, Austria},
+series = {RWDSL2018}
 }
 
 @inproceedings{bichsel2020silq,
-  author    = {Bichsel, Benjamin and Baader, Maximilian and Gehr, Timon and Vechev, Martin},
-  title     = {Silq: A High-Level Quantum Language with Safe Uncomputation and Intuitive Semantics},
-  booktitle = {Proceedings of the 41st ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)},
-  year      = {2020},
-  pages     = {286--300},
-  publisher = {ACM}
+author = {Bichsel, Benjamin and Baader, Maximilian and Gehr, Timon and Vechev, Martin},
+title = {Silq: a high-level quantum language with safe uncomputation and intuitive semantics},
+year = {2020},
+isbn = {9781450376136},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3385412.3386007},
+doi = {10.1145/3385412.3386007},
+abstract = {Existing quantum languages force the programmer to work at a low level of abstraction leading to unintuitive and cluttered code. A fundamental reason is that dropping temporary values from the program state requires explicitly applying quantum operations that safely uncompute these values.  We present Silq, the first quantum language that addresses this challenge by supporting safe, automatic uncomputation. This enables an intuitive semantics that implicitly drops temporary values, as in classical computation. To ensure physicality of Silq's semantics, its type system leverages novel annotations to reject unphysical programs.  Our experimental evaluation demonstrates that Silq programs are not only easier to read and write, but also significantly shorter than equivalent programs in other quantum languages (on average -46\% for Q#, -38\% for Quipper), while using only half the number of quantum primitives.},
+booktitle = {Proceedings of the 41st ACM SIGPLAN Conference on Programming Language Design and Implementation},
+pages = {286–300},
+numpages = {15},
+keywords = {Quantum Language, Semantics, Uncomputation},
+location = {London, UK},
+series = {PLDI 2020}
 }
 
 @article{bennett1973,
-  author  = {Bennett, Charles H.},
-  title   = {Logical Reversibility of Computation},
-  journal = {IBM Journal of Research and Development},
-  year    = {1973},
-  volume  = {17},
-  number  = {6},
-  pages   = {525--532}
+author = {Bennett, C. H.},
+title = {Logical reversibility of computation},
+year = {1973},
+issue_date = {November 1973},
+publisher = {IBM Corp.},
+address = {USA},
+volume = {17},
+number = {6},
+issn = {0018-8646},
+url = {https://doi.org/10.1147/rd.176.0525},
+doi = {10.1147/rd.176.0525},
+abstract = {The usual general-purpose computing automaton (e.g.. a Turing machine) is logically irreversible- its transition function lacks a single-valued inverse. Here it is shown that such machines may he made logically reversible at every step, while retainillg their simplicity and their ability to do general computations. This result is of great physical interest because it makes plausible the existence of thermodynamically reversible computers which could perform useful computations at useful speed while dissipating considerably less than kT of energy per logical step. In the first stage of its computation the logically reversible automaton parallels the corresponding irreversible automaton, except that it saves all intermediate results, there by avoiding the irreversible operation of erasure. The second stage consists of printing out the desired output. The third stage then reversibly disposes of all the undesired intermediate results by retracing the steps of the first stage in backward order (a process which is only possible because the first stage has been carried out reversibly), there by restoring the machine (except for the now-written output tape) to its original condition. The final machine configuration thus contains the desired output and a reconstructed copy of the input, but no other undesired data. The foregoing results are demonstrated explicitly using a type of three-tape Turing machine. The biosynthesis of messenger RNA is discussed as a physical example of reversible computation.},
+journal = {IBM J. Res. Dev.},
+month = nov,
+pages = {525–532},
+numpages = {8}
 }
 
 @article{bennett1989,
-  author  = {Bennett, Charles H.},
-  title   = {Time/Space Trade-offs for Reversible Computation},
-  journal = {SIAM Journal on Computing},
-  year    = {1989},
-  volume  = {18},
-  number  = {4},
-  pages   = {766--776}
+author = {Bennett, Charles H.},
+title = {Time/space trade-offs for reversible computation},
+year = {1989},
+issue_date = {Aug. 1989},
+publisher = {Society for Industrial and Applied Mathematics},
+address = {USA},
+volume = {18},
+number = {4},
+issn = {0097-5397},
+url = {https://doi.org/10.1137/0218053},
+doi = {10.1137/0218053},
+journal = {SIAM J. Comput.},
+month = aug,
+pages = {766–776},
+numpages = {11}
 }
 
 @techreport{knill1996,
   author      = {Knill, Emanuel},
-  title       = {Conventions for Quantum Pseudocode},
-  institution = {Los Alamos National Laboratory},
-  year        = {1996},
-  number      = {LAUR-96-2724}
+  title        = {Conventions for quantum pseudocode},
+  institution  = {Los Alamos National Lab., NM (United States)},
+  annote       = {A few conventions for thinking about and writing quantum pseudocode are proposed. The conventions can be used for presenting any quantum algorithm down to the lowest level and are consistent with a quantum random access machine (QRAM) model for quantum computing. In principle a formal version of quantum pseudocode could be used in a future extension of a conventional language.},
+  doi          = {10.2172/366453},
+  url          = {https://www.osti.gov/biblio/366453},
+  place        = {United States},
+  year         = {1996},
+  month        = {06}
 }
 
+
 @inproceedings{grover1996,
-  author    = {Grover, Lov K.},
-  title     = {A Fast Quantum Mechanical Algorithm for Database Search},
-  booktitle = {Proceedings of the 28th Annual ACM Symposium on Theory of Computing (STOC)},
-  year      = {1996},
-  pages     = {212--219},
-  publisher = {ACM}
+author = {Grover, Lov K.},
+title = {A fast quantum mechanical algorithm for database search},
+year = {1996},
+isbn = {0897917855},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/237814.237866},
+doi = {10.1145/237814.237866},
+booktitle = {Proceedings of the Twenty-Eighth Annual ACM Symposium on Theory of Computing},
+pages = {212–219},
+numpages = {8},
+location = {Philadelphia, Pennsylvania, USA},
+series = {STOC '96}
 }
 
 @book{nielsen2010,
-  author    = {Nielsen, Michael A. and Chuang, Isaac L.},
-  title     = {Quantum Computation and Quantum Information},
-  edition   = {10th Anniversary},
-  year      = {2010},
-  publisher = {Cambridge University Press}
+author = {Nielsen, Michael A. and Chuang, Isaac L.},
+title = {Quantum Computation and Quantum Information: 10th Anniversary Edition},
+year = {2011},
+isbn = {1107002176},
+publisher = {Cambridge University Press},
+address = {USA},
+edition = {10th},
+abstract = {One of the most cited books in physics of all time, Quantum Computation and Quantum Information remains the best textbook in this exciting field of science. This 10th anniversary edition includes an introduction from the authors setting the work in context. This comprehensive textbook describes such remarkable effects as fast quantum algorithms, quantum teleportation, quantum cryptography and quantum error-correction. Quantum mechanics and computer science are introduced before moving on to describe what a quantum computer is, how it can be used to solve problems faster than 'classical' computers and its real-world implementation. It concludes with an in-depth treatment of quantum information. Containing a wealth of figures and exercises, this well-known textbook is ideal for courses on the subject, and will interest beginning graduate students and researchers in physics, computer science, mathematics, and electrical engineering.}
 }
 
-@article{selinger2004,
-  author  = {Selinger, Peter},
-  title   = {Towards a Quantum Programming Language},
-  journal = {Mathematical Structures in Computer Science},
-  year    = {2004},
-  volume  = {14},
-  number  = {4},
-  pages   = {527--586}
-}
 
-@inproceedings{green2013,
-  author    = {Green, Alexander S. and Lumsdaine, Peter LeFanu and Ross, Neil J. and Selinger, Peter and Valiron, Beno{\^i}t},
-  title     = {Quipper: A Scalable Quantum Programming Language},
-  booktitle = {Proceedings of the 34th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)},
-  year      = {2013},
-  pages     = {333--342},
-  publisher = {ACM}
-}
-
-@inproceedings{paykin2017,
-  author    = {Paykin, Jennifer and Rand, Robert and Zdancewic, Steve},
-  title     = {QWIRE: A Core Language for Quantum Circuits},
-  booktitle = {Proceedings of the 44th ACM SIGPLAN Symposium on Principles of Programming Languages (POPL)},
-  year      = {2017},
-  pages     = {846--858},
-  publisher = {ACM}
-}
 
 @inproceedings{paradis2021,
   author    = {Paradis, Anouk and Bichsel, Benjamin and Steffen, Samuel and Vechev, Martin},
@@ -298,32 +322,51 @@
 }
 
 @article{giovannetti2008,
-  author  = {Giovannetti, Vittorio and Lloyd, Seth and Maccone, Lorenzo},
-  title   = {Quantum Random Access Memory},
-  journal = {Physical Review Letters},
-  year    = {2008},
-  volume  = {100},
-  number  = {16},
-  pages   = {160501}
+  title = {Quantum Random Access Memory},
+  author = {Giovannetti, Vittorio and Lloyd, Seth and Maccone, Lorenzo},
+  journal = {Phys. Rev. Lett.},
+  volume = {100},
+  issue = {16},
+  pages = {160501},
+  numpages = {4},
+  year = {2008},
+  month = {Apr},
+  publisher = {American Physical Society},
+  doi = {10.1103/PhysRevLett.100.160501},
+  url = {https://link.aps.org/doi/10.1103/PhysRevLett.100.160501}
 }
 
-@misc{paradis2024reqomp,
-  author        = {Paradis, Anouk and Bichsel, Benjamin and Vechev, Martin},
-  title         = {Reqomp: Space-Constrained Uncomputation for Quantum Circuits},
-  year          = {2024},
-  eprint        = {2212.10395},
-  archivePrefix = {arXiv},
-  primaryClass  = {quant-ph}
+
+@article{paradis2024reqomp,
+  doi = {10.22331/q-2024-02-19-1258},
+  url = {https://doi.org/10.22331/q-2024-02-19-1258},
+  title = {Reqomp: {S}pace-constrained {U}ncomputation for {Q}uantum {C}ircuits},
+  author = {Paradis, Anouk and Bichsel, Benjamin and Vechev, Martin},
+  journal = {{Quantum}},
+  issn = {2521-327X},
+  publisher = {{Verein zur F{\"{o}}rderung des Open Access Publizierens in den Quantenwissenschaften}},
+  volume = {8},
+  pages = {1258},
+  month = feb,
+  year = {2024}
 }
+
 
 @article{yuan2022twist,
-  author    = {Yuan, Charles and McNally, Christopher and Carbin, Michael},
-  title     = {Twist: Sound Reasoning for Purity and Entanglement in Quantum Programs},
-  journal   = {Proceedings of the ACM on Programming Languages},
-  volume    = {6},
-  number    = {POPL},
-  articleno = {30},
-  year      = {2022},
-  pages     = {1--32},
-  publisher = {ACM}
+author = {Yuan, Charles and McNally, Christopher and Carbin, Michael},
+title = {Twist: sound reasoning for purity and entanglement in Quantum programs},
+year = {2022},
+issue_date = {January 2022},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {6},
+number = {POPL},
+url = {https://doi.org/10.1145/3498691},
+doi = {10.1145/3498691},
+abstract = {Quantum programming languages enable developers to implement algorithms for quantum computers that promise computational breakthroughs in classically intractable tasks. Programming quantum computers requires awareness of entanglement, the phenomenon in which measurement outcomes of qubits are correlated. Entanglement can determine the correctness of algorithms and suitability of programming patterns. In this work, we formalize purity as a central tool for automating reasoning about entanglement in quantum programs. A pure expression is one whose evaluation is unaffected by the measurement outcomes of qubits that it does not own, implying freedom from entanglement with any other expression in the computation. We present Twist, the first language that features a type system for sound reasoning about purity. The type system enables the developer to identify pure expressions using type annotations. Twist also features purity assertion operators that state the absence of entanglement in the output of quantum gates. To soundly check these assertions, Twist uses a combination of static analysis and runtime verification. We evaluate Twist’s type system and analyses on a benchmark suite of quantum programs in simulation, demonstrating that Twist can express quantum algorithms, catch programming errors in them, and support programs that existing languages disallow, while incurring runtime verification overhead of less than 3.5\%.},
+journal = {Proc. ACM Program. Lang.},
+month = jan,
+articleno = {30},
+numpages = {32},
+keywords = {entanglement, purity, quantum programming, type systems}
 }
