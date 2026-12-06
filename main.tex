@@ -115,7 +115,7 @@
 
 \begin{document}
 
-\title{Managing Quantum Temporaries: A Comparative Study of Q\# and Silq}
+\title[Managing Quantum Temporaries: A Comparative Study of Q\# and Silq]{Managing Quantum Temporaries:\\ A Comparative Study of Q\# and Silq}
 
 \author{Qisheng Jiang}
 \email{qisheng.jiang@duke.edu}
@@ -125,34 +125,41 @@
 }
 
 \begin{abstract}
-As quantum algorithms scale beyond small gate-level circuits, managing temporary (ancilla) qubits becomes a central challenge. Unlike classical variables, entangled temporary qubits cannot simply be discarded without inducing an implicit measurement that destroys interference, so they must be reversibly \emph{uncomputed}. This report compares two contrasting high-level quantum programming languages: Microsoft's Q\#, which emphasizes explicit resource control and scalable hybrid workflows, and Silq, which uses a static type system to guarantee safe automatic uncomputation at compile time. Using a shared conditional-branch example, we compare their code complexity, safety guarantees, limitations, and future directions.
+As quantum algorithms scale beyond small gate-level circuits, managing temporary (ancilla) qubits becomes a critical challenge. Unlike classical variables, entangled temporary qubits cannot simply be discarded without inducing an implicit measurement that destroys interference, so they must be reversibly \emph{uncomputed}. This report compares two contrasting high-level quantum programming languages: Q\#, which emphasizes explicit resource control and scalable hybrid workflows, and Silq, which uses a static type system to guarantee safe automatic uncomputation at compile time. Using a shared conditional-branch example, we compare their code complexity, safety guarantees, limitations, and future research directions.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
-Just as classical software evolved from assembly instructions to high-level programming languages, scaling quantum algorithms such as Grover's search, Shor's factoring, and Quantum Phase Estimation (QPE) requires moving beyond manual gate diagrams. However, high-level quantum languages face a resource-management obstacle absent in classical programming. In classical languages such as Python, Java, or C, temporary intermediate values can be overwritten or garbage-collected freely once they leave scope. In quantum computation, intermediate qubits become entangled with main registers; dropping them without reversing their computation acts as an implicit measurement that breaks quantum interference. Temporary qubits must therefore be reversibly disentangled and reset to $|0\rangle$ through \emph{uncomputation}.
+Just as classical software evolved from assembly instructions to high-level programming languages, scaling quantum algorithms such as Grover's search, Shor's factoring, and Quantum Phase Estimation (QPE) requires moving beyond manual gate diagrams. However, high-level quantum languages face a resource-management obstacle absent in classical programming. In classical languages such as C/C++, Rust, or Java, temporary intermediate values can be overwritten or garbage-collected freely once they leave scope. In quantum computation, intermediate qubits become entangled with main registers, and dropping them without reversing their computation acts as an implicit measurement that breaks quantum interference. Temporary qubits must therefore be reversibly disentangled and reset to $|0\rangle$ through a step called \emph{uncomputation}.
 
-Modern quantum languages address this problem through two contrasting philosophies that closely parallel \textbf{C++} and \textbf{Rust} in classical systems programming. Microsoft's \textbf{Q\#}~\cite{svore2018qsharp} resembles C++: it offers explicit, fine-grained control over temporary qubit allocation and cleanup within a mature hybrid ecosystem, but relies on programmer discipline and runtime checks to catch uncomputation bugs. ETH Zurich's \textbf{Silq}~\cite{bichsel2020silq} resembles Rust: it encodes ownership and read-only constraints directly into a static type system, enabling the compiler to automatically and safely uncompute temporary qubits at compile time.
+Modern quantum languages address this problem through two contrasting philosophies that closely parallel {C/C++} and {Rust} in classical systems programming. 
+\textbf{Q\#}~\cite{svore2018qsharp} resembles C/C++: it offers explicit, fine-grained control over temporary qubit allocation and cleanup within a mature hybrid ecosystem, but relies on programmer discipline and runtime checks to catch uncomputation bugs. 
+\textbf{Silq}~\cite{bichsel2020silq} resembles Rust: it provides strict typing rules and read-only constraints directly in a static type system, enabling the compiler to automatically and safely uncompute temporary qubits at compile time.
 
-Section~\ref{sec:foundations} reviews the QRAM model, temporary qubits, and uncomputation foundations. Section~\ref{sec:design} introduces type systems, implements a shared conditional-branch example in both Q\# and Silq, and quantitatively compares their code and qubit overhead. Section~\ref{sec:analysis} analyzes design trade-offs and limitations, Section~\ref{sec:future} outlines future directions, and Section~\ref{sec:conclusion} concludes.
+\autoref{sec:foundations} reviews the QRAM model, temporary qubits, and uncomputation foundations. 
+\autoref{sec:design} introduces Q\# and Silq, and quantitatively compares their code and qubit overhead. 
+\autoref{sec:analysis} analyzes design trade-offs and limitations, \autoref{sec:future} outlines future directions, and \autoref{sec:conclusion} concludes.
 
 \section{Background}\label{sec:foundations}
 
 \subsection{QRAM}
-Both Q\# and Silq target Knill's \emph{Quantum Random Access Machine} (QRAM) model~\cite{knill1996}, in which a classical host computer executes control flow and arithmetic while issuing state-preparation, unitary gate, and measurement instructions to a co-located quantum coprocessor. Classical measurement outcomes return to the host to steer subsequent operations. Within this model, a central challenge for high-level quantum languages is compiling convenient programming abstractions into physically valid sequences of unitary gates and measurements.
+Both Q\# and Silq target Knill's \emph{Quantum Random Access Machine} (QRAM) model~\cite{knill1996}, 
+in which quantum coprocessors work like accelerators attached to the CPUs in the computer system.
+A classical host computer executes control flow and arithmetic while issuing state-preparation, unitary gate, and measurement instructions to a co-located quantum coprocessor. 
+Classical measurement outcomes return to the host to steer subsequent operations. Within this model, a central challenge for high-level quantum languages is compiling convenient programming abstractions into physically valid sequences of unitary gates and measurements.
 
 \subsection{Temporary Qubits}
-Temporary (or \emph{ancilla}) qubits are necessary for implementing multi-step quantum computations. Across the algorithms studied in class, including Grover's unstructured search~\cite{grover1996} (such as the ``Call Beyonc\'e'' search example, where an oracle checks whether a candidate input matches the target condition), Shor's modular exponentiation, and Quantum Phase Estimation (QPE), high-level logic cannot be realized in a single elementary gate. Instead, complex predicates and arithmetic subroutines must be decomposed into sequences of reversible gates. Because quantum evolution is strictly unitary ($U^\dagger U = I$) and the no-cloning theorem forbids copying unknown quantum states or overwriting intermediate values in place, intermediate results must be stored in auxiliary temporary qubits.
+Temporary (or \emph{ancilla}) qubits are necessary for implementing multi-step quantum computations. Across the algorithms studied in class, including Grover's unstructured search~\cite{grover1996} (such as the ``Call Beyonc\'e'' search example in the class, where an oracle checks whether a candidate input matches the target condition), Shor's modular exponentiation, and Quantum Phase Estimation (QPE), high-level logic cannot be realized in a single elementary gate. Instead, complex predicates and arithmetic subroutines must be decomposed into sequences of reversible gates. Because quantum evolution is strictly unitary ($U^\dagger U = I$) and the no-cloning theorem forbids copying unknown quantum states or overwriting intermediate values in place, intermediate results must be stored in auxiliary temporary qubits.
 
 As a concrete example, consider a quantum conditional branch that mirrors the multi-condition oracle checks encountered in unstructured search:
-\begin{lstlisting}[language=Silq, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
+\begin{lstlisting}[language=Silq]
 if (a && b || c) { U1 } else { U2 }
 \end{lstlisting}
-Evaluating the nested condition \lstinline[language=Silq]!a && b || c! requires two intermediate steps backed by fresh temporary qubits initialized in $|0\rangle$: first, computing \lstinline[language=Silq]!temp = a && b! into a first temporary qubit (e.g., using a Toffoli/\lstinline[language=QSharp]!CCNOT! gate); second, computing \lstinline[language=Silq]!cond = temp || c! into a second temporary qubit and using \lstinline[language=Silq]!cond! to control whether \lstinline[language=Silq]!U1! (when $\texttt{cond} = |1\rangle$) or \lstinline[language=Silq]!U2! (when $\texttt{cond} = |0\rangle$) is applied.
+Evaluating the nested condition \lstinline[language=Silq]!a && b || c! requires two intermediate steps backed by fresh temporary qubits initialized in $|0\rangle$: first, computing \lstinline[language=Silq]!temp = a && b! into a first temporary qubit (e.g., using a \lstinline[language=QSharp]!CCNOT! gate); second, computing \lstinline[language=Silq]!cond = temp || c! into a second temporary qubit and using \lstinline[language=Silq]!cond! to control whether \lstinline[language=Silq]!U1! (when $\texttt{cond} = |1\rangle$) or \lstinline[language=Silq]!U2! (when $\texttt{cond} = |0\rangle$) is applied.
 Once the branch finishes, neither \lstinline[language=Silq]!temp! nor \lstinline[language=Silq]!cond! is needed by the rest of the program. However, because they were computed from input qubits that may be in superposition, these temporaries remain entangled with \lstinline[language=Silq]!a!, \lstinline[language=Silq]!b!, and \lstinline[language=Silq]!c!, and unitarity prevents simply resetting or discarding them as a classical compiler would discard dead registers.
 
-\subsection{Uncomputation for Temporary Qubits}
+\subsection{Uncomputation}
 Why can we not simply ignore a temporary qubit once it is no longer needed? Consider a minimal two-qubit example with a main qubit $m$ and a temporary qubit $t$, both initialized in $|0\rangle_m |0\rangle_t$. Applying a Hadamard gate $H_m$ places $m$ into an equal superposition, $\frac{|0\rangle_m + |1\rangle_m}{\sqrt{2}} \otimes |0\rangle_t$, and computing a temporary copy of $m$ into $t$ via $\mathrm{CNOT}_{m \to t}$ produces the entangled Bell state
 \begin{equation}
     |\psi\rangle = \frac{1}{\sqrt{2}}\left(|0\rangle_m |0\rangle_t + |1\rangle_m |1\rangle_t\right).
@@ -190,10 +197,11 @@ The general circuit-level pattern for safe temporary management is Bennett's \em
 \end{equation}
 After the forward unitary $U_c$ computes the intermediate values and CNOT XORs the result into $|y\rangle$, applying the inverse $U_c^\dagger$ reverses every temporary gate in opposite order and resets all ancillas to $|0\rangle$. This symmetric $U^\dagger V U$ pattern underpins multi-step oracles and arithmetic across quantum algorithms, raising the central design question for quantum programming languages: \emph{who is responsible for writing and verifying $U_c^\dagger$, the programmer or the compiler?}
 
-\section{Language Overview}\label{sec:design}
+\section{Language Design Overview}\label{sec:design}
 
-\subsection{Linear vs.\ Non-Linear Types}
-A \emph{type system} is a set of static, compile-time rules that classifies program values and operations to reject invalid computations before execution. In conventional programming languages (as well as Q\# and Quipper~\cite{green2013}), a \emph{non-linear type system} allows any variable to be referenced multiple times (aliased) or ignored when it leaves scope. By contrast, a \emph{linear type system} (used in quantum languages such as QPL~\cite{selinger2004} and QWIRE~\cite{paykin2017}) requires every quantum variable to be used \emph{exactly once}: forbidding duplication statically enforces the no-cloning theorem, and forbidding silent disposal prevents implicit measurement, though pure linearity makes even read-only control wires verbose to thread through a program.
+\subsection{Linear vs.\ Non-Linear Type Systems}
+A \emph{type system} is a set of static, compile-time rules that classifies program values and operations to reject invalid computations before execution. In conventional programming languages, a \emph{non-linear type system} allows any variable to be referenced multiple times (aliased) or ignored when it leaves scope. 
+By contrast, a \emph{linear type system} requires every quantum variable to be used \emph{exactly once}: forbidding duplication statically enforces the no-cloning theorem, and forbidding silent disposal prevents implicit measurement, though pure linearity makes even read-only control wires verbose to thread through a program.
 
 \subsection{\texorpdfstring{Q\#}{Q\#}: Explicit Resource Control}
 Introduced by Microsoft Research~\cite{svore2018qsharp}, Q\# is an engineering-oriented hybrid quantum--classical domain-specific language built on a non-linear type system. It separates deterministic classical \lstinline[language=QSharp]!function!s from quantum \lstinline[language=QSharp]!operation!s, provides compiler-derived \lstinline[language=QSharp]!Adjoint! ($U^\dagger$) and \lstinline[language=QSharp]!Controlled! functors, and manages temporary ancillas through explicit lexical scopes: \lstinline[language=QSharp]!using! (modernized to \lstinline[language=QSharp]!use!) for fresh $|0\rangle$ qubits and \lstinline[language=QSharp]!borrowing! (\lstinline[language=QSharp]!borrow!) for dirty qubits.
@@ -220,9 +228,21 @@ Introduced by Microsoft Research~\cite{svore2018qsharp}, Q\# is an engineering-o
 \end{tabularx}
 \end{table*}
 
-To see how Q\# manages temporary qubits in practice, we implement the conditional branch \lstinline[language=Silq]!if (a && b || c) { U1 } else { U2 }! from Section~\ref{sec:foundations}. Listing~\ref{lst:qsharp-classic} shows the original 2018 Q\# style~\cite{svore2018qsharp}: the programmer allocates \lstinline[language=QSharp]!temp! and \lstinline[language=QSharp]!cond! via \lstinline[language=QSharp]!using!, computes the nested condition step by step using \lstinline[language=QSharp]!CCNOT! and \lstinline[language=QSharp]!ApplyOr!, dispatches \lstinline[language=QSharp]!U1! and \lstinline[language=QSharp]!U2! with the \lstinline[language=QSharp]!Controlled! functor, and manually invokes \lstinline[language=QSharp]!Adjoint! in reverse order before exiting the block. Listing~\ref{lst:qsharp-within} shows the modern Q\# style introduced in later releases, where \lstinline[language=QSharp]!use! and \lstinline[language=QSharp]!within ... apply! automatically emit the inverse of the \lstinline[language=QSharp]!within! block after the \lstinline[language=QSharp]!apply! block completes.
+To see how Q\# manages temporary qubits in practice, we implement the conditional branch \lstinline[language=Silq]!if (a && b || c) { U1 } else { U2 }! from \autoref{sec:foundations}. 
+\autoref{lst:qsharp-classic} shows the original 2018 Q\# style~\cite{svore2018qsharp}: the programmer allocates \lstinline[language=QSharp]!temp! and 
+\lstinline[language=QSharp]!cond! via 
+\lstinline[language=QSharp]!using!, computes the nested condition step 
+by step using \lstinline[language=QSharp]!CCNOT! 
+and \lstinline[language=QSharp]!ApplyOr!, 
+dispatches \lstinline[language=QSharp]!U1! 
+and \lstinline[language=QSharp]!U2! 
+with the \lstinline[language=QSharp]!Controlled! functor, 
+and manually invokes \lstinline[language=QSharp]!Adjoint! in reverse order before exiting the block. 
+\autoref{lst:qsharp-within} shows the modern Q\# style introduced in later releases, where \lstinline[language=QSharp]!use! and \lstinline[language=QSharp]!within ... apply! 
+automatically emit the inverse of the \lstinline[language=QSharp]!within! block 
+after the \lstinline[language=QSharp]!apply! block completes.
 
-\begin{lstlisting}[language=QSharp, float=t, caption={Implementing if statement in original Q\# style.}, label={lst:qsharp-classic}]
+\begin{lstlisting}[language=QSharp, float=t, caption={Implementing a condition branch in original Q\# style.}, label={lst:qsharp-classic}]
 operation CondOpOriginal(a: Qubit, b: Qubit, c: Qubit, y: Qubit) : Unit {
   using ((temp, cond) = (Qubit(), Qubit())) {
     // 1. Compute temp = a && b, cond = temp || c
@@ -257,10 +277,13 @@ operation CondOpModern(a: Qubit, b: Qubit, c: Qubit, y: Qubit) : Unit {
 }
 \end{lstlisting}
 
-Although \lstinline[language=QSharp]!within ... apply! removes repetitive manual \lstinline[language=QSharp]!Adjoint! calls, it remains a syntactic convenience rather than a static safety guarantee. Because Q\#'s type system is non-linear and treats each \lstinline[language=QSharp]!Qubit! as an opaque reference, forgetting lines~12--13 in Listing~\ref{lst:qsharp-classic} or accidentally mutating \lstinline[language=QSharp]!a! inside the \lstinline[language=QSharp]!apply! block of Listing~\ref{lst:qsharp-within} still compiles without error. Such bugs are only caught at runtime on a simulator or manifest silently as broken interference on quantum hardware.
+Although \lstinline[language=QSharp]!within ... apply! removes repetitive manual \lstinline[language=QSharp]!Adjoint! calls, it remains a syntactic convenience rather than a static safety guarantee. Because Q\#'s type system is non-linear and treats each \lstinline[language=QSharp]!Qubit! as an opaque reference, 
+forgetting lines~12--13 in \autoref{lst:qsharp-classic} or accidentally mutating \lstinline[language=QSharp]!a! 
+inside the \lstinline[language=QSharp]!apply! block of \autoref{lst:qsharp-within} still compiles without error. 
+Such bugs are only caught at runtime on a simulator or manifest silently as broken interference on quantum hardware.
 
 \subsection{Silq: Type-Driven Uncomputation}
-Developed at ETH Zurich~\cite{bichsel2020silq}, Silq aims to give quantum programs intuitive, high-level semantics where programmers write nested expressions naturally while the compiler automatically allocates and uncomputes temporary qubits at compile time. Rather than relying on runtime checks, Silq attaches lightweight semantic annotations to variables and functions (summarized in Table~\ref{tab:silq-types}) so the type checker can verify physical validity statically.
+Developed at ETH Zurich~\cite{bichsel2020silq}, Silq aims to give quantum programs intuitive, high-level semantics where programmers write nested expressions naturally while the compiler automatically allocates and uncomputes temporary qubits at compile time. Rather than relying on runtime checks, Silq attaches lightweight semantic annotations to variables and functions (summarized in \autoref{tab:silq-types}) so the type checker can verify physical validity statically.
 
 \begin{table*}[t]
 \centering
@@ -269,7 +292,7 @@ Developed at ETH Zurich~\cite{bichsel2020silq}, Silq aims to give quantum progra
 \small
 \begin{tabularx}{\textwidth}{@{}Y c c c@{}}
 \toprule
-\textbf{Metric} & \textbf{Original Q\# (Listing~\ref{lst:qsharp-classic})} & \textbf{Modern Q\# (Listing~\ref{lst:qsharp-within})} & \textbf{Silq (Listing~\ref{lst:silq-cond})} \\
+\textbf{Metric} & \textbf{Original Q\# (\autoref{lst:qsharp-classic})} & \textbf{Modern Q\# (\autoref{lst:qsharp-within})} & \textbf{Silq (\autoref{lst:silq-cond})} \\
 \midrule
 Non-comment lines of code & 12 & 12 & 4 \\
 \addlinespace[3pt]
@@ -286,9 +309,7 @@ Runtime ancilla qubits & 2 & 2 & 2 \\
 
 The core question in Silq is \emph{when} the compiler can safely uncompute a temporary value $t = e(x_1, \dots, x_k)$ without causing an implicit measurement. Bichsel et al.~\cite{bichsel2020silq} show that automatic uncomputation is statically guaranteed to be safe whenever two conditions hold simultaneously: (1) the expression $e$ is \lstinline[language=Silq]!qfree!, meaning it performs only classical-like computational-basis operations (such as \lstinline[language=Silq]!&&! and \lstinline[language=Silq]!||!) and neither creates nor destroys superpositions, and (2) every input $x_i$ on which $e$ depends remains \lstinline[language=Silq]!const!, staying unmodified and in scope until $t$ is uncomputed so that the forward computation can be reversed cleanly at scope exit. In addition, quantum control flow such as a quantum \lstinline[language=Silq]!if! branch requires its body to be \lstinline[language=Silq]!mfree! (measurement-free) so that the branch remains unitary.
 
-Listing~\ref{lst:silq-cond} implements the exact same conditional example in Silq. No temporary qubits are declared manually, and no explicit inverse gates are written. Because \lstinline[language=Silq]!a!, \lstinline[language=Silq]!b!, and \lstinline[language=Silq]!c! are \lstinline[language=Silq]!const! and both \lstinline[language=Silq]!&&! and \lstinline[language=Silq]!||! are \lstinline[language=Silq]!qfree!, Silq automatically allocates hidden ancillas for \lstinline[language=Silq]!(a && b)! and \lstinline[language=Silq]!(a && b) || c! and inserts their uncomputation when the \lstinline[language=Silq]!if! statement ends. If a programmer tries to mutate \lstinline[language=Silq]!a! inside the branch (e.g., \lstinline[language=Silq]!a := X(a);!) or place a non-\lstinline[language=Silq]!qfree! gate such as \lstinline[language=Silq]!H(a)! inside the condition, Silq's type checker immediately rejects the program at compile time.
-
-\begin{lstlisting}[language=Silq, float=t, caption={Implementing if statement in Silq with automatic safe uncomputation.}, label={lst:silq-cond}]
+\begin{lstlisting}[language=Silq, float=t, caption={Implementing a condition branch in Silq with automatic safe uncomputation.}, label={lst:silq-cond}]
 def condOp(const a: B, const b: B, const c: B, y: B) mfree: B {
   // compiler auto-allocates hidden ancillas
   if (a && b) || c { y := U1(y); } else { y := U2(y); }
@@ -296,6 +317,22 @@ def condOp(const a: B, const b: B, const c: B, y: B) mfree: B {
   return y;
 }
 \end{lstlisting}
+
+\autoref{lst:silq-cond} implements the exact same conditional example in Silq. No temporary qubits are declared manually, and no explicit inverse gates are written. Because \lstinline[language=Silq]!a!, \lstinline[language=Silq]!b!, and \lstinline[language=Silq]!c! are \lstinline[language=Silq]!const! and both \lstinline[language=Silq]!&&! and \lstinline[language=Silq]!||! are \lstinline[language=Silq]!qfree!, Silq automatically allocates hidden ancillas for \lstinline[language=Silq]!(a && b)! and \lstinline[language=Silq]!(a && b) || c! and inserts their uncomputation when the \lstinline[language=Silq]!if! statement ends. If a programmer tries to mutate \lstinline[language=Silq]!a! inside the branch (e.g., \lstinline[language=Silq]!a := X(a);!) or place a non-\lstinline[language=Silq]!qfree! gate such as \lstinline[language=Silq]!H(a)! inside the condition, Silq's type checker immediately rejects the program at compile time.
+
+
+\section{Comparative Analysis}\label{sec:analysis}
+
+\subsection{Quantitative Comparison}
+\autoref{tab:quant} quantitatively compares the three implementations of \lstinline[language=Silq]!if (a && b || c) { U1 } else { U2 }! across \autoref{lst:qsharp-classic}--\autoref{lst:silq-cond}. 
+Both original Q\# and modern Q\# require 12 non-comment lines of code and explicitly declare 2 ancilla qubits (\lstinline[language=QSharp]!temp! 
+and \lstinline[language=QSharp]!cond!), 
+whereas Silq expresses the same logic in 4 non-comment lines (a 67\% reduction) with 0 programmer-declared ancillas. In terms of explicit quantum operations written by the programmer, original Q\# requires 8 gate and operation calls (including 2 manual \lstinline[language=QSharp]!Adjoint! cleanup calls), 
+modern Q\# reduces this to 6 calls via \lstinline[language=QSharp]!within ... apply!, 
+and Silq requires only 2 calls (\lstinline[language=Silq]!U1! 
+and \lstinline[language=Silq]!U2!), representing a 75\% reduction compared to original Q\# and a 67\% reduction compared to modern Q\#.
+
+Crucially, all three implementations still allocate the same 2 ancilla qubits at runtime after compilation. Silq does not eliminate the physical need for temporary qubits or inverse gates; rather, it shifts ancilla allocation, reversible synthesis, and uncomputation from manual programmer effort to compile-time automation. Across larger benchmark suites, Bichsel et al.~\cite{bichsel2020silq} observe a consistent trend, with Silq cutting explicit quantum primitives roughly in half relative to Q\#.
 
 \begin{table*}[t]
 \centering
@@ -321,19 +358,15 @@ Limitations & Higher programmer effort; easy to introduce subtle uncomputation b
 \end{tabularx}
 \end{table*}
 
-\subsection{Quantitative Comparison}
-Table~\ref{tab:quant} quantitatively compares the three implementations of \lstinline[language=Silq]!if (a && b || c) { U1 } else { U2 }! across Listings~\ref{lst:qsharp-classic}--\ref{lst:silq-cond}. Both original Q\# and modern Q\# require 12 non-comment lines of code and explicitly declare 2 ancilla qubits (\lstinline[language=QSharp]!temp! and \lstinline[language=QSharp]!cond!), whereas Silq expresses the same logic in 4 non-comment lines (a 67\% reduction) with 0 programmer-declared ancillas. In terms of explicit quantum operations written by the programmer, original Q\# requires 8 gate and operation calls (including 2 manual \lstinline[language=QSharp]!Adjoint! cleanup calls), modern Q\# reduces this to 6 calls via \lstinline[language=QSharp]!within ... apply!, and Silq requires only 2 calls (\lstinline[language=Silq]!U1! and \lstinline[language=Silq]!U2!), representing a 75\% reduction compared to original Q\# and a 67\% reduction compared to modern Q\#.
 
-Crucially, all three implementations still allocate the same 2 ancilla qubits at runtime after compilation. Silq does not eliminate the physical need for temporary qubits or inverse gates; rather, it shifts ancilla allocation, reversible synthesis, and uncomputation from manual programmer effort to compile-time automation. Across larger benchmark suites, Bichsel et al.~\cite{bichsel2020silq} observe a consistent trend, with Silq cutting explicit quantum primitives roughly in half relative to Q\#.
-
-\section{Comparative Analysis}\label{sec:analysis}
-
-Table~\ref{tab:comparison} summarizes the design trade-offs between Q\# and Silq across six core dimensions. Below, we examine readability, error prevention, limitations, and practical guidelines in detail.
+\autoref{tab:comparison} summarizes the design trade-offs between Q\# and Silq across six core dimensions. Below, we examine readability, error prevention, limitations, and practical guidelines in detail.
 
 \subsection{Readability and Effort}
 For algorithms rich in classical-logic oracles, such as Grover search, quantum walks, and cryptographic subroutines, Silq substantially improves readability by letting programmers express nested conditions like \lstinline[language=Silq]!(a && b) || c! at the mathematical level, whereas Q\# requires explicit ancilla declarations and manual Boolean-to-reversible synthesis.
 
-At the same time, published comparisons between Silq and early Q\# code partially overstate the boilerplate gap. Microsoft's subsequent introduction of \lstinline[language=QSharp]!within ... apply! (Listing~\ref{lst:qsharp-within}) eliminates repetitive manual \lstinline[language=QSharp]!Adjoint! invocations for standard Bennett-style conjugations. Nevertheless, \lstinline[language=QSharp]!within ... apply! still forces the programmer to restructure nested expressions into manually staged blocks and does not naturally accommodate interleaved statements whose temporary lifetimes overlap asymmetrically.
+At the same time, published comparisons between Silq and early Q\# code partially overstate the boilerplate gap. Microsoft's subsequent introduction of \lstinline[language=QSharp]!within ... apply! (\autoref{lst:qsharp-within}) 
+eliminates repetitive manual \lstinline[language=QSharp]!Adjoint! invocations for standard Bennett-style conjugations. 
+Nevertheless, \lstinline[language=QSharp]!within ... apply! still forces the programmer to restructure nested expressions into manually staged blocks and does not naturally accommodate interleaved statements whose temporary lifetimes overlap asymmetrically.
 
 \subsection{Error Prevention}
 The sharpest distinction between the two languages lies in \emph{when} bugs are caught. In Q\#, forgetting an uncomputation or inadvertently mutating a control qubit compiles cleanly; detecting the bug requires executing the program on a full-state simulator. While simulation catches released non-zero ancillas for small test inputs (under ${\sim}30$ qubits), full-state simulation scales exponentially and is impossible for large fault-tolerant algorithms. On real quantum hardware, there is no runtime oracle to raise a ``qubit not in $|0\rangle$'' exception, so uncleaned ancillas simply appear as silent loss of fidelity, indistinguishable from hardware decoherence.
@@ -345,7 +378,7 @@ Neither language is universally superior; each exhibits structural limitations r
 
 \textbf{Silq's Expressive Boundary (\lstinline[language=Silq]!qfree! Restriction).} Silq's automatic uncomputation applies \emph{only} to \lstinline[language=Silq]!qfree! sub-expressions. Many important quantum subroutines create superpositions and therefore fall outside \lstinline[language=Silq]!qfree!, including Quantum Fourier Transform (QFT)-based arithmetic, amplitude estimation, phase-estimation sub-blocks, and the parameterized ansatz circuits central to the \emph{Hamiltonian and Variational Algorithms} (VQE, QAOA) covered in our course. Whenever a temporary register is computed using non-\lstinline[language=Silq]!qfree! gates, Silq cannot automatically uncompute it; the programmer must revert to manual \lstinline[language=Silq]!reverse! calls or the unsafe \lstinline[language=Silq]!forget! primitive, relinquishing Silq's static safety guarantees.
 
-\textbf{Space--Time Trade-offs in Automatic Uncomputation.} Silq eagerly uncomputes temporaries as soon as they leave scope. While semantically clean, eager local uncomputation can introduce redundant gates or suboptimal qubit reuse in deeply nested circuits. As Bennett's reversible pebble-game analysis established~\cite{bennett1989}, minimizing the product of ancilla count and gate depth requires global scheduling strategies rather than purely lexical cleanup (discussed further in Section~\ref{sec:future}).
+\textbf{Space--Time Trade-offs in Automatic Uncomputation.} Silq eagerly uncomputes temporaries as soon as they leave scope. While semantically clean, eager local uncomputation can introduce redundant gates or suboptimal qubit reuse in deeply nested circuits. As Bennett's reversible pebble-game analysis established~\cite{bennett1989}, minimizing the product of ancilla count and gate depth requires global scheduling strategies rather than purely lexical cleanup (discussed further in \autoref{sec:future}).
 
 \textbf{Annotation Overhead and Ecosystem Maturity.} Silq's type qualifiers (\texttt{!}, \lstinline[language=Silq]!const!, \lstinline[language=Silq]!qfree!, \lstinline[language=Silq]!mfree!, \lstinline[language=Silq]!lifted!) impose a steeper conceptual learning curve on physicists and algorithm designers unfamiliar with substructural type theory. Moreover, Silq remains an academic prototype lacking the mature hardware compilation pipelines, noise-aware routing, and cloud execution infrastructure of industrial SDKs.
 
